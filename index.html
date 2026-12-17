@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PERSONALITY LAB | 性格診断研究所</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: sans-serif;
+  background: #f2f5f8;
+  color: #24364a;
+}
+header {
+  background: #14283b;
+  color: white;
+  padding: 32px 20px;
+  text-align: center;
+}
+.logo {
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: #9dbbd3;
+}
+h1 { font-size: 27px; margin: 15px 0; }
+header p { font-size: 13px; color: #c3d3df; }
+main {
+  max-width: 600px;
+  margin: 25px auto;
+  padding: 0 16px;
+}
+.card {
+  background: white;
+  padding: 24px;
+  border-radius: 14px;
+  box-shadow: 0 3px 15px #14283b12;
+}
+.tag {
+  color: #477b9f;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+h2 { font-size: 20px; }
+button {
+  width: 100%;
+  padding: 16px;
+  margin-top: 12px;
+  border: 1px solid #d6e0e8;
+  border-radius: 9px;
+  background: white;
+  color: #24364a;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+button:hover {
+  background: #eaf2f8;
+}
+.primary {
+  background: #244c6b;
+  color: white;
+  text-align: center;
+  border: none;
+}
+.primary:hover { background: #193b57; }
+.small { font-size: 12px; color: #778797; }
+#quiz, #result { display: none; }
+footer {
+  text-align: center;
+  padding: 30px;
+  font-size: 11px;
+  color: #83909c;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">PERSONALITY RESEARCH LAB</div>
+  <h1>PERSONALITY LAB</h1>
+  <p>あなたの内面を、探究する。</p>
+</header>
+
+<main>
+  <section class="card" id="home">
+    <div class="tag">RESEARCH TEST 001</div>
+    <h2>あなたの隠れた性格診断</h2>
+    <p>日常の何気ない選択から、あなたらしい行動タイプを探してみましょう。</p>
+    <p class="small">全3問・約1分 / エンターテインメント診断</p>
+    <button class="primary" onclick="startQuiz()">診断を開始する →</button>
+  </section>
+
+  <section class="card" id="quiz">
+    <div class="tag" id="number"></div>
+    <h2 id="question"></h2>
+    <div id="choices"></div>
+  </section>
+
+  <section class="card" id="result">
+    <div class="tag">ANALYSIS COMPLETE</div>
+    <h2>診断結果</h2>
+    <h2 id="resultName"></h2>
+    <p id="resultText"></p>
+    <p class="small">※この診断は娯楽目的であり、医学的・心理学的な検査ではありません。</p>
+    <button class="primary" onclick="location.reload()">もう一度診断する</button>
+  </section>
+</main>
+
+<footer>
+PERSONALITY LAB © 2026
+</footer>
+
+<script>
+const questions = [
+  {
+    q: "知らない街で気になるお店を見つけたら？",
+    a: [
+      ["すぐに入ってみる", 1],
+      ["口コミを調べる", 2],
+      ["誰かを誘ってみる", 3],
+      ["外からじっくり観察する", 4]
+    ]
+  },
+  {
+    q: "新しい趣味を始めるなら？",
+    a: [
+      ["まず道具を揃える", 2],
+      ["詳しい人に聞く", 3],
+      ["とりあえず挑戦する", 1],
+      ["自分なりに調べる", 4]
+    ]
+  },
+  {
+    q: "休日に突然予定がなくなったら？",
+    a: [
+      ["新しい場所へ出かける", 1],
+      ["予定を立て直す", 2],
+      ["友達に連絡する", 3],
+      ["静かに好きなことをする", 4]
+    ]
+  }
+];
+
+let current = 0;
+let scores = [0, 0, 0, 0];
+
+function startQuiz() {
+  document.getElementById("home").style.display = "none";
+  document.getElementById("quiz").style.display = "block";
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = questions[current];
+  document.getElementById("number").textContent =
+    "QUESTION " + (current + 1) + " / " + questions.length;
+  document.getElementById("question").textContent = q.q;
+
+  const area = document.getElementById("choices");
+  area.innerHTML = "";
+
+  q.a.forEach(choice => {
+    const btn = document.createElement("button");
+    btn.textContent = choice[0];
+    btn.onclick = () => answer(choice[1]);
+    area.appendChild(btn);
+  });
+}
+
+function answer(type) {
+  scores[type - 1]++;
+  current++;
+
+  if (current < questions.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById("quiz").style.display = "none";
+  document.getElementById("result").style.display = "block";
+
+  const names = [
+    "チャレンジャータイプ",
+    "計画家タイプ",
+    "つなぎ役タイプ",
+    "観察者タイプ"
+  ];
+
+  const descriptions = [
+    "好奇心を大切にし、新しいことに一歩踏み出すことを楽しむタイプ。",
+    "準備や情報収集を大切にし、物事を自分のペースで進めるタイプ。",
+    "人とのつながりや、一緒に楽しむ時間を大切にするタイプ。",
+    "周囲をよく観察し、自分なりに考えて行動するタイプ。"
+  ];
+
+  const max = Math.max(...scores);
+  const winner = scores.indexOf(max);
+
+  document.getElementById("resultName").textContent =
+    names[winner];
+  document.getElementById("resultText").textContent =
+    descriptions[winner];
+}
+</script>
+</body>
+</html>
